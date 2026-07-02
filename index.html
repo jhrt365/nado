@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>신나는 모둠 사다리타기 게임</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (Noto Sans KR & Montserrat) -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700;900&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Noto Sans KR', 'Montserrat', sans-serif;
+            background: radial-gradient(circle at center, #1e1b4b 0%, #0f172a 100%);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        /* Neon Glow Effect */
+        .neon-glow {
+            text-shadow: 0 0 10px rgba(99, 102, 241, 0.6), 0 0 20px rgba(99, 102, 241, 0.4);
+        }
+        .neon-border {
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.2);
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col justify-between overflow-x-hidden antialiased">
+
+    <!-- Header -->
+    <header class="w-full py-4 px-6 border-b border-slate-800 bg-slate-900/80 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="p-2.5 bg-indigo-600 rounded-xl text-white shadow-lg shadow-indigo-500/30 animate-pulse">
+                    <i class="fa-solid fa-network-wired text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400">
+                        신나는 모둠 사다리타기
+                    </h1>
+                    <p class="text-xs text-slate-400 font-medium">130,000원을 공평하고 스릴있게 나누자!</p>
+                </div>
+            </div>
+            <!-- Budget Overview Card -->
+            <div class="flex items-center gap-4 bg-slate-800/80 px-4 py-2 rounded-2xl border border-slate-700">
+                <div class="text-right">
+                    <span class="text-xs text-slate-400 block font-bold">배분용 총 금액</span>
+                    <span id="headerTotalAmount" class="text-lg font-black text-emerald-400 tracking-wide">130,000원</span>
+                </div>
+                <div class="h-8 w-px bg-slate-700"></div>
+                <button onclick="openConfigModal()" class="flex items-center gap-1 text-xs font-semibold bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 px-3 py-1.5 rounded-lg border border-indigo-500/30 transition duration-200">
+                    <i class="fa-solid fa-sliders"></i> 금액 설정
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 flex flex-col gap-6">
+        
+        <!-- Intro & Info Panel -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+            <div class="md:col-span-2 bg-gradient-to-br from-indigo-950/40 to-slate-900/80 p-5 rounded-3xl border border-indigo-500/10 flex flex-col justify-between">
+                <div>
+                    <h3 class="text-lg font-bold text-indigo-300 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-info"></i> 게임 방식 안내
+                    </h3>
+                    <ul class="space-y-2 text-sm text-slate-300">
+                        <li class="flex items-start gap-2">
+                            <span class="bg-indigo-500/30 text-indigo-300 font-bold rounded-full w-5 h-5 flex items-center justify-center text-xs shrink-0 mt-0.5">1</span>
+                            <span>상단의 <strong>[모둠 출발]</strong> 버튼을 누르면 해당 모둠의 사다리타기가 시작됩니다.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="bg-indigo-500/30 text-indigo-300 font-bold rounded-full w-5 h-5 flex items-center justify-center text-xs shrink-0 mt-0.5">2</span>
+                            <span>중간 가로 사다리를 만나면 화살표 방향으로 길을 갈아타며 내려갑니다.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="bg-indigo-500/30 text-indigo-300 font-bold rounded-full w-5 h-5 flex items-center justify-center text-xs shrink-0 mt-0.5">3</span>
+                            <span>마지막 최종 목적지에서 <strong>행운의 당첨금</strong>을 확인하세요! 모두가 다르게 가져갑니다!</span>
+                        </li>
+                    </ul>
+                </div>
+                <!-- Control Buttons Bar -->
+                <div class="mt-4 flex flex-wrap gap-2 pt-4 border-t border-slate-800">
+                    <button id="btnReset" onclick="resetGame()" class="flex-1 min-w-[120px] bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold px-4 py-2.5 rounded-xl border border-slate-700 transition duration-150 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-rotate-left"></i> 사다리 다시 그리기
+                    </button>
+                    <button id="btnAllTrace" onclick="startAllTraces()" class="flex-1 min-w-[120px] bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white font-bold px-4 py-2.5 rounded-xl shadow-lg shadow-emerald-950/20 transition duration-150 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-play"></i> 전체 동시 시작!
+                    </button>
+                </div>
+            </div>
+
+            <!-- Side Card: Amounts list -->
+            <div class="bg-slate-900/60 p-5 rounded-3xl border border-slate-800 flex flex-col justify-between">
+                <div>
+                    <h3 class="text-sm font-bold text-slate-400 mb-3 flex items-center justify-between">
+                        <span>현재 배정될 행운 금액 목록</span>
+                        <span class="text-xs text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded-full font-semibold">총 4개 슬롯</span>
+                    </h3>
+                    <div id="prizeAmountsPreview" class="space-y-2">
+                        <!-- Dynamic list populated via JS -->
+                    </div>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-800 text-center">
+                    <span class="text-xs text-slate-500">금액 설정을 변경하려면 상단의 '금액 설정'을 누르세요.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interactive Game Arena -->
+        <div class="bg-slate-950/80 rounded-3xl p-6 border border-slate-800/80 shadow-2xl relative overflow-hidden flex flex-col items-center">
+            
+            <!-- Top Labels (Group Start Targets) -->
+            <div id="topLabels" class="grid grid-cols-4 w-full max-w-lg mb-4 text-center">
+                <!-- Group 1, 2, 3, 4 Starting Nodes -->
+                <div class="px-1">
+                    <button onclick="startSingleTrace(0)" class="start-btn w-full py-3 bg-gradient-to-b from-rose-500 to-rose-600 hover:from-rose-400 hover:to-rose-500 text-white font-extrabold rounded-2xl shadow-lg shadow-rose-950/40 transition duration-200 transform hover:-translate-y-1 relative group overflow-hidden">
+                        <span class="block text-xs text-rose-200 font-semibold mb-0.5 uppercase tracking-wide">START</span>
+                        <span class="text-base sm:text-lg">1 모둠</span>
+                        <span class="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity"></span>
+                    </button>
+                </div>
+                <div class="px-1">
+                    <button onclick="startSingleTrace(1)" class="start-btn w-full py-3 bg-gradient-to-b from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-white font-extrabold rounded-2xl shadow-lg shadow-amber-950/40 transition duration-200 transform hover:-translate-y-1 relative group overflow-hidden">
+                        <span class="block text-xs text-amber-200 font-semibold mb-0.5 uppercase tracking-wide">START</span>
+                        <span class="text-base sm:text-lg">2 모둠</span>
+                        <span class="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity"></span>
+                    </button>
+                </div>
+                <div class="px-1">
+                    <button onclick="startSingleTrace(2)" class="start-btn w-full py-3 bg-gradient-to-b from-teal-500 to-teal-600 hover:from-teal-400 hover:to-teal-500 text-white font-extrabold rounded-2xl shadow-lg shadow-teal-950/40 transition duration-200 transform hover:-translate-y-1 relative group overflow-hidden">
+                        <span class="block text-xs text-teal-200 font-semibold mb-0.5 uppercase tracking-wide">START</span>
+                        <span class="text-base sm:text-lg">3 모둠</span>
+                        <span class="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity"></span>
+                    </button>
+                </div>
+                <div class="px-1">
+                    <button onclick="startSingleTrace(3)" class="start-btn w-full py-3 bg-gradient-to-b from-indigo-500 to-indigo-600 hover:from-indigo-400 hover:to-indigo-500 text-white font-extrabold rounded-2xl shadow-lg shadow-indigo-950/40 transition duration-200 transform hover:-translate-y-1 relative group overflow-hidden">
+                        <span class="block text-xs text-indigo-200 font-semibold mb-0.5 uppercase tracking-wide">START</span>
+                        <span class="text-base sm:text-lg">4 모둠</span>
+                        <span class="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity"></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Ladder Canvas Container -->
+            <div class="relative w-full max-w-lg bg-slate-900/40 rounded-2xl border border-slate-800 p-2">
+                <canvas id="ladderCanvas" class="w-full h-auto cursor-pointer block rounded-xl" style="aspect-ratio: 4 / 5;"></canvas>
+            </div>
+
+            <!-- Bottom Destinations (Prizes Slots) -->
+            <div id="bottomLabels" class="grid grid-cols-4 w-full max-w-lg mt-4 text-center">
+                <!-- These values will be shuffled randomly for visual ladder mechanics -->
+                <div class="px-1">
+                    <div id="dest-0" class="dest-card py-3 bg-slate-900/90 rounded-2xl border border-slate-800 min-h-[72px] flex flex-col justify-center items-center gap-1 transition-all duration-300">
+                        <span class="text-lg font-bold text-slate-500">?</span>
+                    </div>
+                </div>
+                <div class="px-1">
+                    <div id="dest-1" class="dest-card py-3 bg-slate-900/90 rounded-2xl border border-slate-800 min-h-[72px] flex flex-col justify-center items-center gap-1 transition-all duration-300">
+                        <span class="text-lg font-bold text-slate-500">?</span>
+                    </div>
+                </div>
+                <div class="px-1">
+                    <div id="dest-2" class="dest-card py-3 bg-slate-900/90 rounded-2xl border border-slate-800 min-h-[72px] flex flex-col justify-center items-center gap-1 transition-all duration-300">
+                        <span class="text-lg font-bold text-slate-500">?</span>
+                    </div>
+                </div>
+                <div class="px-1">
+                    <div id="dest-3" class="dest-card py-3 bg-slate-900/90 rounded-2xl border border-slate-800 min-h-[72px] flex flex-col justify-center items-center gap-1 transition-all duration-300">
+                        <span class="text-lg font-bold text-slate-500">?</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Trace Alert Message Overlay -->
+            <div id="activeStatusBanner" class="absolute bottom-4 right-4 bg-slate-900/90 border border-slate-800 rounded-xl px-4 py-2 flex items-center gap-2 text-xs text-slate-300 pointer-events-none opacity-0 transition-opacity duration-300">
+                <div class="w-2 h-2 rounded-full bg-indigo-500 animate-ping"></div>
+                <span id="activeStatusText">사다리 분석 중...</span>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer Information -->
+    <footer class="w-full py-4 text-center border-t border-slate-800 text-slate-500 text-xs bg-slate-950">
+        <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <span>© 2026 모둠 사다리타기 게임 - 스릴 넘치는 현금 분배 솔루션</span>
+            <div class="flex gap-4">
+                <span class="hover:text-slate-400 cursor-help">이용 팁: 모둠 이름을 클릭해 하나씩 사다리 결과를 관람할 수도 있습니다!</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Sound Effects Toggle and Volume Control (Subtle floating button) -->
+    <div class="fixed bottom-4 left-4 z-30">
+        <button id="btnSoundToggle" onclick="toggleSound()" class="bg-indigo-600 hover:bg-indigo-500 text-white p-3 rounded-full shadow-lg transition duration-200 flex items-center justify-center">
+            <i id="soundIcon" class="fa-solid fa-volume-high"></i>
+        </button>
+    </div>
+
+    <!-- CONFIGURATION MODAL -->
+    <div id="configModal" class="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-50 hidden opacity-0 transition-opacity duration-300">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 max-w-md w-full mx-4 shadow-2xl relative">
+            <button onclick="closeConfigModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-200 text-xl">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            
+            <h3 class="text-xl font-black text-slate-100 mb-4 flex items-center gap-2">
+                <i class="fa-solid fa-wallet text-indigo-400"></i> 사다리 배분 금액 설정
+            </h3>
+            
+            <p class="text-xs text-slate-400 mb-4 leading-relaxed">
+                4개 모둠이 나누어 가질 금액을 입력해 주세요. <br>
+                <span class="text-indigo-400 font-bold">합계가 정확히 130,000원</span>이어야 사다리를 시작할 수 있습니다.
+            </p>
+
+            <!-- Money Input Form -->
+            <div class="space-y-4">
+                <div class="flex items-center justify-between bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <label class="text-xs font-bold text-rose-400">모둠 1 슬롯</label>
+                    <div class="flex items-center gap-1">
+                        <input type="number" id="inputPrize0" oninput="validateSum()" class="bg-transparent text-right font-black text-slate-100 focus:outline-none w-28 text-sm" value="50000">
+                        <span class="text-xs text-slate-400">원</span>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <label class="text-xs font-bold text-amber-400">모둠 2 슬롯</label>
+                    <div class="flex items-center gap-1">
+                        <input type="number" id="inputPrize1" oninput="validateSum()" class="bg-transparent text-right font-black text-slate-100 focus:outline-none w-28 text-sm" value="40000">
+                        <span class="text-xs text-slate-400">원</span>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <label class="text-xs font-bold text-teal-400">모둠 3 슬롯</label>
+                    <div class="flex items-center gap-1">
+                        <input type="number" id="inputPrize2" oninput="validateSum()" class="bg-transparent text-right font-black text-slate-100 focus:outline-none w-28 text-sm" value="25000">
+                        <span class="text-xs text-slate-400">원</span>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between bg-slate-950 p-3 rounded-xl border border-slate-800">
+                    <label class="text-xs font-bold text-indigo-400">모둠 4 슬롯</label>
+                    <div class="flex items-center gap-1">
+                        <input type="number" id="inputPrize3" oninput="validateSum()" class="bg-transparent text-right font-black text-slate-100 focus:outline-none w-28 text-sm" value="15000">
+                        <span class="text-xs text-slate-400">원</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-time Sum Status block -->
+            <div class="mt-5 p-4 rounded-xl flex items-center justify-between transition duration-200" id="modalSumStatusBox">
+                <div>
+                    <span class="text-xs text-slate-400 block font-bold">현재 설정 합계</span>
+                    <span id="modalSumText" class="text-lg font-black tracking-wide">130,000원</span>
+                </div>
+                <div>
+                    <span id="sumCheckBadge" class="text-xs font-bold px-3 py-1 rounded-full">정상</span>
+                </div>
+            </div>
+
+            <!-- Auto Allocation & Actions -->
+            <div class="mt-4 grid grid-cols-2 gap-2">
+                <button onclick="autoFillDefaultDistribution()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2 px-3 rounded-xl text-xs transition duration-150">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> 추천 분배 적용
+                </button>
+                <button onclick="autoBalanceTo130k()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2 px-3 rounded-xl text-xs transition duration-150">
+                    <i class="fa-solid fa-scale-balanced"></i> 합계 강제 13만 맞춤
+                </button>
+            </div>
+
+            <button onclick="saveAndApplyConfig()" id="btnSaveConfig" class="mt-6 w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold rounded-2xl transition duration-150 shadow-lg shadow-indigo-900/40">
+                설정 및 새 사다리 생성하기
+            </button>
+        </div>
+    </div>
+
+    <!-- GAME RESULT MODAL -->
+    <div id="resultModal" class="fixed inset-0 bg-black/90 backdrop-blur-md flex items-center justify-center z-50 hidden opacity-0 transition-opacity duration-300">
+        <!-- Confetti overlay space -->
+        <canvas id="confettiCanvas" class="absolute inset-0 pointer-events-none w-full h-full"></canvas>
+        
+        <div class="bg-gradient-to-b from-slate-900 to-indigo-950 border border-indigo-500/30 rounded-3xl p-6 max-w-md w-full mx-4 shadow-2xl relative z-10 transform scale-95 transition-transform duration-300" id="resultModalContent">
+            
+            <div class="text-center mb-6">
+                <span class="text-5xl mb-2 block animate-bounce">🎉</span>
+                <h3 class="text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-indigo-400">
+                    사다리 분배 결과 발표!
+                </h3>
+                <p class="text-xs text-slate-400 mt-1">총 130,000원이 흥미진진하게 분배되었습니다.</p>
+            </div>
+
+            <!-- Final Placed Board -->
+            <div class="space-y-3 bg-slate-950/80 p-4 rounded-2xl border border-slate-800" id="modalFinalList">
+                <!-- Will be dynamically built with sorted heights -->
+            </div>
+
+            <div class="mt-6 grid grid-cols-1 gap-2">
+                <button onclick="closeResultModal()" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold rounded-2xl shadow-lg shadow-indigo-900/40 transition duration-150">
+                    결과 승인 및 닫기
+                </button>
+                <button onclick="closeResultModal(); resetGame();" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold rounded-xl text-xs transition duration-150">
+                    사다리 다시 재배열 하기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        
+        // Sound System
+        let audioCtx = null;
+        let isSoundEnabled = true;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playSynthBeep(freq, duration, type = "sine") {
+            if (!isSoundEnabled) return;
+            initAudio();
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                console.warn("Sound play failed", e);
+            }
+        }
+
+        function playLadderCrossSound() {
+            playSynthBeep(600, 0.08, "triangle");
+        }
+
+        function playTraceFinishedSound() {
+            // Arpeggio sound on landing
+            setTimeout(() => playSynthBeep(523.25, 0.1, "sine"), 0); // C5
+            setTimeout(() => playSynthBeep(659.25, 0.1, "sine"), 100); // E5
+            setTimeout(() => playSynthBeep(783.99, 0.1, "sine"), 200); // G5
+            setTimeout(() => playSynthBeep(1046.50, 0.25, "sine"), 300); // C6
+        }
+
+        function playCelebrationSound() {
+            // Sparkly happy sound sequence
+            const notes = [523, 587, 659, 698, 784, 880, 988, 1046];
+            notes.forEach((freq, index) => {
+                setTimeout(() => {
+                    playSynthBeep(freq, 0.15, "square");
+                }, index * 100);
+            });
+        }
+
+        function toggleSound() {
+            isSoundEnabled = !isSoundEnabled;
+            const icon = document.getElementById("soundIcon");
+            if (isSoundEnabled) {
+                icon.className = "fa-solid fa-volume-high";
+                playSynthBeep(880, 0.1);
+            } else {
+                icon.className = "fa-solid fa-volume-xmark";
+            }
+        }
+
+        
+        // Game Core States
+        const NUM_LINES = 4;
+        const TARGET_SUM = 130000;
+        
+        let prizes = [50000, 40000, 25000, 15000]; // Total: 130,000 KRW
+        let destinations = []; // Dest cards mapping (Index mapping to prize array after shuffle)
+        
+        let ladderBridges = []; // Array of { tier: float (0..1), fromCol: int (0..2) }
+        let trackingStatus = [false, false, false, false]; // Track completed/running status
+        let tracesProgress = [null, null, null, null]; // Realtime progress value for animation loop
+        let isTracingAll = false;
+
+        // Colors assigned for visual style mapping
+        const groupColors = [
+            "#f43f5e", // Rose
+            "#f59e0b", // Amber
+            "#14b8a6", // Teal
+            "#6366f1"  // Indigo
+        ];
+
+        // Canvas Settings
+        const canvas = document.getElementById('ladderCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        function resizeCanvas() {
+            const rect = canvas.parentNode.getBoundingClientRect();
+            // Higher resolution render buffer for high-dpi screens
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = rect.width * dpr;
+            canvas.height = rect.width * 1.25 * dpr; // Keep ratio (width to height 4:5)
+            ctx.scale(dpr, dpr);
+            drawLadder();
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+
+        // Generate Random Ladder bridges
+        function generateLadder() {
+            ladderBridges = [];
+            const numTiers = 12; // Height density
+            
+            for (let tier = 1; tier < numTiers - 1; tier++) {
+                // Decide random cross connectors
+                const col = Math.floor(Math.random() * (NUM_LINES - 1));
+                
+                // Avoid placement conflicts (no overlaps at same vertical tier)
+                const relativeY = tier / numTiers;
+                const conflict = ladderBridges.some(b => Math.abs(b.tier - relativeY) < 0.05 && Math.abs(b.fromCol - col) <= 1);
+                
+                if (!conflict) {
+                    ladderBridges.push({
+                        tier: relativeY,
+                        fromCol: col
+                    });
+                }
+            }
+            
+            // Shuffle the prize positions at bottom destinations
+            let shuffledIndices = [0, 1, 2, 3];
+            for (let i = shuffledIndices.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffledIndices[i], shuffledIndices[j]] = [shuffledIndices[j], shuffledIndices[i]];
+            }
+            destinations = shuffledIndices.map(idx => prizes[idx]);
+
+            // Clear state
+            trackingStatus = [false, false, false, false];
+            tracesProgress = [null, null, null, null];
+            isTracingAll = false;
+
+            // Reset UI destinations to "?"
+            for (let i = 0; i < NUM_LINES; i++) {
+                const card = document.getElementById(`dest-${i}`);
+                card.className = "dest-card py-3 bg-slate-900/90 rounded-2xl border border-slate-800 min-h-[72px] flex flex-col justify-center items-center gap-1 transition-all duration-300";
+                card.innerHTML = `<span class="text-lg font-bold text-slate-500">?</span>`;
+            }
+
+            // Draw current layout
+            drawLadder();
+        }
+
+        
+        // Path calculator
+        // Trace logic to obtain segment coordinates for each group line path
+        function calculatePath(startCol) {
+            let currCol = startCol;
+            let currentY = 0;
+            const points = [{ col: currCol, y: 0 }];
+
+            // Sort bridges by vertical tier
+            const sortedBridges = [...ladderBridges].sort((a, b) => a.tier - b.tier);
+
+            sortedBridges.forEach(bridge => {
+                const bridgeY = bridge.tier;
+                
+                if (bridge.fromCol === currCol) {
+                    // Turn right
+                    points.push({ col: currCol, y: bridgeY });
+                    currCol += 1;
+                    points.push({ col: currCol, y: bridgeY });
+                } else if (bridge.fromCol === currCol - 1) {
+                    // Turn left
+                    points.push({ col: currCol, y: bridgeY });
+                    currCol -= 1;
+                    points.push({ col: currCol, y: bridgeY });
+                }
+            });
+
+            // Endpoint coordinate
+            points.push({ col: currCol, y: 1 });
+            return {
+                startCol: startCol,
+                endCol: currCol,
+                pathPoints: points
+            };
+        }
+
+        
+        function drawLadder() {
+            // Get physical bounds
+            const dpr = window.devicePixelRatio || 1;
+            const w = canvas.width / dpr;
+            const h = canvas.height / dpr;
+            
+            ctx.clearRect(0, 0, w, h);
+
+            // Spacing computations
+            const padX = w * 0.12;
+            const gridWidth = w - 2 * padX;
+            const colSpacing = gridWidth / (NUM_LINES - 1);
+            
+            const padY = h * 0.08;
+            const gridHeight = h - 2 * padY;
+
+            // Coordinate conversion helpers
+            const getX = (col) => padX + col * colSpacing;
+            const getY = (t) => padY + t * gridHeight;
+
+            // Draw shadow layers first
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = 14;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            // 1. Base Vertical Lines Shadows
+            for (let i = 0; i < NUM_LINES; i++) {
+                ctx.beginPath();
+                ctx.moveTo(getX(i), getY(0));
+                ctx.lineTo(getX(i), getY(1));
+                ctx.stroke();
+            }
+
+            // 2. Base Horizontal Bridges Shadows
+            ladderBridges.forEach(bridge => {
+                ctx.beginPath();
+                ctx.moveTo(getX(bridge.fromCol), getY(bridge.tier));
+                ctx.lineTo(getX(bridge.fromCol + 1), getY(bridge.tier));
+                ctx.stroke();
+            });
+
+            // Draw foreground stylish base layout
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 6;
+
+            // Foreground Vertical lines
+            for (let i = 0; i < NUM_LINES; i++) {
+                ctx.beginPath();
+                ctx.moveTo(getX(i), getY(0));
+                ctx.lineTo(getX(i), getY(1));
+                ctx.stroke();
+            }
+
+            // Foreground Bridges
+            ladderBridges.forEach(bridge => {
+                ctx.beginPath();
+                ctx.moveTo(getX(bridge.fromCol), getY(bridge.tier));
+                ctx.lineTo(getX(bridge.fromCol + 1), getY(bridge.tier));
+                ctx.stroke();
+            });
+
+            // Draw line junction markers
+            ctx.fillStyle = '#475569';
+            for (let i = 0; i < NUM_LINES; i++) {
+                ctx.beginPath();
+                ctx.arc(getX(i), getY(0), 6, 0, Math.PI * 2);
+                ctx.arc(getX(i), getY(1), 6, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // Render Active Running Path Traces
+            for (let col = 0; col < NUM_LINES; col++) {
+                const progress = tracesProgress[col];
+                if (progress === null) continue;
+
+                const traceInfo = calculatePath(col);
+                const points = traceInfo.pathPoints;
+
+                ctx.strokeStyle = groupColors[col];
+                ctx.lineWidth = 8;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                
+                // Add soft neon inner aura
+                ctx.shadowColor = groupColors[col];
+                ctx.shadowBlur = 12;
+
+                ctx.beginPath();
+                ctx.moveTo(getX(points[0].col), getY(points[0].y));
+
+                let accumulatedDist = 0;
+                let totalDist = 0;
+                
+                // Step 1: Calculate Total Trace Distance
+                for (let j = 1; j < points.length; j++) {
+                    const p1 = points[j - 1];
+                    const p2 = points[j];
+                    const dx = getX(p2.col) - getX(p1.col);
+                    const dy = getY(p2.y) - getY(p1.y);
+                    totalDist += Math.sqrt(dx * dx + dy * dy);
+                }
+
+                const targetDist = totalDist * progress;
+                let drawnDist = 0;
+
+                // Step 2: Draw up to partial percentage distance
+                for (let j = 1; j < points.length; j++) {
+                    const p1 = points[j - 1];
+                    const p2 = points[j];
+                    const dx = getX(p2.col) - getX(p1.col);
+                    const dy = getY(p2.y) - getY(p1.y);
+                    const segDist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (drawnDist + segDist >= targetDist) {
+                        const ratio = (targetDist - drawnDist) / segDist;
+                        const targetX = getX(p1.col) + dx * ratio;
+                        const targetY = getY(p1.y) + dy * ratio;
+                        ctx.lineTo(targetX, targetY);
+                        
+                        // Draw moving arrowhead dot
+                        ctx.fillStyle = '#ffffff';
+                        ctx.shadowBlur = 18;
+                        ctx.beginPath();
+                        ctx.arc(targetX, targetY, 8, 0, Math.PI * 2);
+                        ctx.fill();
+                        break;
+                    } else {
+                        ctx.lineTo(getX(p2.col), getY(p2.y));
+                        drawnDist += segDist;
+                    }
+                }
+                ctx.stroke();
+                
+                // Clear shadows settings for standard redraw
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        
+        // Single Trace Animator trigger
+        function startSingleTrace(col) {
+            initAudio();
+            if (tracesProgress[col] !== null) return; // Prevent double trigger
+
+            tracesProgress[col] = 0;
+            trackingStatus[col] = 'running';
+            
+            updateStatusBanner(`모둠 ${col + 1} 이동 중...`, true);
+
+            let lastCrossIndex = -1;
+            const traceInfo = calculatePath(col);
+            const numPoints = traceInfo.pathPoints.length;
+
+            let startTimestamp = null;
+            const animationDuration = 2000; // 2 seconds transition
+
+            function animate(timestamp) {
+                if (!startTimestamp) startTimestamp = timestamp;
+                const elapsed = timestamp - startTimestamp;
+                const progress = Math.min(elapsed / animationDuration, 1);
+
+                tracesProgress[col] = progress;
+                drawLadder();
+
+                // Generate Sound Tick events when moving past intersection/corner coordinates
+                const currentSegmentIndex = Math.floor(progress * (numPoints - 1));
+                if (currentSegmentIndex > lastCrossIndex) {
+                    lastCrossIndex = currentSegmentIndex;
+                    playLadderCrossSound();
+                }
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    tracesProgress[col] = 1;
+                    trackingStatus[col] = 'finished';
+                    drawLadder();
+                    
+                    // Destination landed actions
+                    revealDestination(traceInfo.endCol, col);
+                    playTraceFinishedSound();
+                    
+                    updateStatusBanner("", false);
+                    checkGameCompletion();
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        // Multiple trace simulation launcher
+        function startAllTraces() {
+            initAudio();
+            let delay = 0;
+            isTracingAll = true;
+
+            for (let i = 0; i < NUM_LINES; i++) {
+                setTimeout((colIndex) => {
+                    startSingleTrace(colIndex);
+                }, delay, i);
+                delay += 550; // stagger starting sequences beautifully
+            }
+        }
+
+        // Reveal prize card on gameboard bottom slots
+        function revealDestination(destCol, startingCol) {
+            const card = document.getElementById(`dest-${destCol}`);
+            const winAmount = destinations[destCol];
+            
+            // Format dynamic style mapping with matched color border
+            card.className = `dest-card py-3 bg-slate-900 rounded-2xl border-2 min-h-[72px] flex flex-col justify-center items-center gap-0.5 scale-105 transition-all duration-300 shadow-xl`;
+            card.style.borderColor = groupColors[startingCol];
+            
+            card.innerHTML = `
+                <span class="text-xs font-bold px-2 py-0.5 rounded-md text-white mb-1" style="background-color: ${groupColors[startingCol]}">${startingCol + 1}모둠</span>
+                <span class="text-md font-extrabold text-emerald-400 tracking-wide">${winAmount.toLocaleString()}원</span>
+            `;
+        }
+
+        // Check if all players landed
+        function checkGameCompletion() {
+            let allCompleted = true;
+            for (let i = 0; i < NUM_LINES; i++) {
+                if (trackingStatus[i] !== 'finished') {
+                    allCompleted = false;
+                }
+            }
+
+            if (allCompleted) {
+                setTimeout(() => {
+                    openResultModal();
+                }, 800);
+            }
+        }
+
+        function updateStatusBanner(text, visible) {
+            const banner = document.getElementById("activeStatusBanner");
+            const bannerText = document.getElementById("activeStatusText");
+            if (visible) {
+                bannerText.innerText = text;
+                banner.style.opacity = "1";
+            } else {
+                banner.style.opacity = "0";
+            }
+        }
+
+        
+        // Reset and redraw
+        function resetGame() {
+            generateLadder();
+            populatePrizeList();
+        }
+
+        // Set Default Preset Value distribution list on screen
+        function populatePrizeList() {
+            const listContainer = document.getElementById("prizeAmountsPreview");
+            listContainer.innerHTML = "";
+
+            // Copy array, sort to rank highest amount down
+            const sorted = [...prizes].sort((a, b) => b - a);
+            
+            sorted.forEach((amount, index) => {
+                const colors = ['text-rose-400 bg-rose-500/10', 'text-amber-400 bg-amber-500/10', 'text-teal-400 bg-teal-500/10', 'text-indigo-400 bg-indigo-500/10'];
+                listContainer.innerHTML += `
+                    <div class="flex items-center justify-between p-2.5 bg-slate-800/50 rounded-xl border border-slate-700/60">
+                        <span class="text-xs font-bold ${colors[index]} px-2 py-1 rounded-md">Rank ${index+1}</span>
+                        <span class="text-sm font-black text-slate-100">${amount.toLocaleString()}원</span>
+                    </div>
+                `;
+            });
+
+            // Update Total Label Header
+            const totalSum = prizes.reduce((sum, val) => sum + val, 0);
+            document.getElementById("headerTotalAmount").innerText = `${totalSum.toLocaleString()}원`;
+        }
+
+        // CONFIG MODAL LOGIC
+        function openConfigModal() {
+            const modal = document.getElementById("configModal");
+            modal.classList.remove("hidden");
+            setTimeout(() => {
+                modal.classList.remove("opacity-0");
+            }, 10);
+            
+            // Set input fields to current prizes
+            for (let i = 0; i < NUM_LINES; i++) {
+                document.getElementById(`inputPrize${i}`).value = prizes[i];
+            }
+            validateSum();
+        }
+
+        function closeConfigModal() {
+            const modal = document.getElementById("configModal");
+            modal.classList.add("opacity-0");
+            setTimeout(() => {
+                modal.classList.add("hidden");
+            }, 300);
+        }
+
+        function validateSum() {
+            let sum = 0;
+            let amounts = [];
+            let allDifferent = true;
+            
+            for (let i = 0; i < NUM_LINES; i++) {
+                const val = parseInt(document.getElementById(`inputPrize${i}`).value) || 0;
+                if (amounts.includes(val)) {
+                    allDifferent = false; // Check condition 2: Each group has a unique prize amount
+                }
+                amounts.push(val);
+                sum += val;
+            }
+
+            const statusBox = document.getElementById("modalSumStatusBox");
+            const sumText = document.getElementById("modalSumText");
+            const badge = document.getElementById("sumCheckBadge");
+            const saveBtn = document.getElementById("btnSaveConfig");
+
+            sumText.innerText = `${sum.toLocaleString()}원`;
+
+            if (sum === TARGET_SUM) {
+                if (!allDifferent) {
+                    statusBox.className = "mt-5 p-4 rounded-xl flex items-center justify-between bg-amber-500/10 border border-amber-500/30 text-amber-300";
+                    badge.className = "text-xs font-bold bg-amber-500 text-slate-950 px-3 py-1 rounded-full";
+                    badge.innerText = "경고: 금액 중복";
+                    saveBtn.disabled = false;
+                    saveBtn.className = "mt-6 w-full py-3 bg-amber-600 hover:bg-amber-500 text-slate-950 font-extrabold rounded-2xl transition duration-150 shadow-lg";
+                } else {
+                    statusBox.className = "mt-5 p-4 rounded-xl flex items-center justify-between bg-emerald-500/10 border border-emerald-500/30 text-emerald-300";
+                    badge.className = "text-xs font-bold bg-emerald-500 text-slate-950 px-3 py-1 rounded-full";
+                    badge.innerText = "완벽함!";
+                    saveBtn.disabled = false;
+                    saveBtn.className = "mt-6 w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold rounded-2xl transition duration-150 shadow-lg shadow-indigo-900/40";
+                }
+            } else {
+                statusBox.className = "mt-5 p-4 rounded-xl flex items-center justify-between bg-rose-500/10 border border-rose-500/30 text-rose-300";
+                badge.className = "text-xs font-bold bg-rose-500 text-white px-3 py-1 rounded-full animate-bounce";
+                badge.innerText = `차액: ${(sum - TARGET_SUM).toLocaleString()}원`;
+                saveBtn.disabled = true;
+                saveBtn.className = "mt-6 w-full py-3 bg-slate-800 text-slate-500 font-extrabold rounded-2xl cursor-not-allowed opacity-50";
+            }
+        }
+
+        // Apply pre-set balanced configs
+        function autoFillDefaultDistribution() {
+            const defaults = [50000, 40000, 25000, 15000];
+            for (let i = 0; i < NUM_LINES; i++) {
+                document.getElementById(`inputPrize${i}`).value = defaults[i];
+            }
+            validateSum();
+        }
+
+        // Force math to balance sum precisely to 130k
+        function autoBalanceTo130k() {
+            let currentAmounts = [];
+            for (let i = 0; i < NUM_LINES; i++) {
+                currentAmounts.push(parseInt(document.getElementById(`inputPrize${i}`).value) || 0);
+            }
+            
+            let currentSum = currentAmounts.reduce((a, b) => a + b, 0);
+            if (currentSum === 0) {
+                autoFillDefaultDistribution();
+                return;
+            }
+
+            // Simple distribution fitting ratio scaling to target
+            let scaled = currentAmounts.map(val => Math.round((val / currentSum) * TARGET_SUM));
+            
+            // Adjust remainder rounding error on first indexes
+            let adjustedSum = scaled.reduce((a, b) => a + b, 0);
+            let diff = TARGET_SUM - adjustedSum;
+            scaled[0] += diff;
+
+            // Resolve duplicate amounts if any to keep them different
+            let uniqueCheck = new Set(scaled);
+            if (uniqueCheck.size < NUM_LINES) {
+                // If scaled results in duplicates, fallback to default recommended spread
+                scaled = [50000, 40000, 25000, 15000];
+            }
+
+            for (let i = 0; i < NUM_LINES; i++) {
+                document.getElementById(`inputPrize${i}`).value = scaled[i];
+            }
+            validateSum();
+        }
+
+        function saveAndApplyConfig() {
+            let newPrizes = [];
+            for (let i = 0; i < NUM_LINES; i++) {
+                newPrizes.push(parseInt(document.getElementById(`inputPrize${i}`).value) || 0);
+            }
+
+            prizes = newPrizes;
+            closeConfigModal();
+            resetGame();
+        }
+
+        // RESULT DISPLAY MODAL
+        let confettiInterval = null;
+        let confettiParticles = [];
+
+        function openResultModal() {
+            const modal = document.getElementById("resultModal");
+            const content = document.getElementById("resultModalContent");
+            modal.classList.remove("hidden");
+            
+            // Populate list of outputs mapping starting groups to end destinations
+            const listArea = document.getElementById("modalFinalList");
+            listArea.innerHTML = "";
+
+            // Create structure pairing Starting Group and Result Destination index
+            let pairingResults = [];
+            for (let startCol = 0; col = startCol, col < NUM_LINES; col++) {
+                const traceInfo = calculatePath(col);
+                pairingResults.push({
+                    group: col + 1,
+                    color: groupColors[col],
+                    prize: destinations[traceInfo.endCol]
+                });
+            }
+
+            // Sort top earners to render ranks in results list
+            pairingResults.sort((a, b) => b.prize - a.prize);
+
+            pairingResults.forEach((res, index) => {
+                listArea.innerHTML += `
+                    <div class="flex items-center justify-between p-3.5 bg-slate-900 rounded-xl border border-slate-800 hover:border-slate-700 transition">
+                        <div class="flex items-center gap-3">
+                            <span class="w-6 h-6 flex items-center justify-center rounded-lg text-xs font-extrabold text-slate-900 bg-amber-400">
+                                ${index + 1}
+                            </span>
+                            <span class="text-sm font-black px-2.5 py-1 rounded-xl text-white" style="background-color: ${res.color}">
+                                ${res.group} 모둠
+                            </span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-base font-extrabold text-emerald-400">${res.prize.toLocaleString()}원</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            setTimeout(() => {
+                modal.classList.remove("opacity-0");
+                content.classList.remove("scale-95");
+                startConfetti();
+                playCelebrationSound();
+            }, 50);
+        }
+
+        function closeResultModal() {
+            const modal = document.getElementById("resultModal");
+            const content = document.getElementById("resultModalContent");
+            modal.classList.add("opacity-0");
+            content.classList.add("scale-95");
+            setTimeout(() => {
+                modal.classList.add("hidden");
+                stopConfetti();
+            }, 300);
+        }
+
+        /* Confetti (종이가루) Canvas Effect Logic */
+        const confCanvas = document.getElementById('confettiCanvas');
+        const confCtx = confCanvas.getContext('2d');
+        let confAnimationId = null;
+
+        function startConfetti() {
+            confCanvas.width = window.innerWidth;
+            confCanvas.height = window.innerHeight;
+            
+            confettiParticles = [];
+            const colors = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'];
+            
+            for (let i = 0; i < 150; i++) {
+                confettiParticles.push({
+                    x: Math.random() * confCanvas.width,
+                    y: Math.random() * confCanvas.height - confCanvas.height,
+                    size: Math.random() * 8 + 6,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    speedX: Math.random() * 4 - 2,
+                    speedY: Math.random() * 5 + 3,
+                    rotation: Math.random() * 360,
+                    rotationSpeed: Math.random() * 10 - 5
+                });
+            }
+
+            function drawConfetti() {
+                confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+                confettiParticles.forEach(p => {
+                    confCtx.save();
+                    confCtx.translate(p.x, p.y);
+                    confCtx.rotate(p.rotation * Math.PI / 180);
+                    confCtx.fillStyle = p.color;
+                    confCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                    confCtx.restore();
+
+                    // Physics update
+                    p.x += p.speedX;
+                    p.y += p.speedY;
+                    p.rotation += p.rotationSpeed;
+
+                    // Bounce edges
+                    if (p.y > confCanvas.height) {
+                        p.y = -20;
+                        p.x = Math.random() * confCanvas.width;
+                    }
+                });
+                confAnimationId = requestAnimationFrame(drawConfetti);
+            }
+            drawConfetti();
+        }
+
+        function stopConfetti() {
+            if (confAnimationId) {
+                cancelAnimationFrame(confAnimationId);
+            }
+            confCtx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+        }
+
+        
+        window.onload = function() {
+            resizeCanvas();
+            generateLadder();
+            populatePrizeList();
+        }
+    </script>
+</body>
+</html>
